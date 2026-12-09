@@ -284,21 +284,51 @@
       document.body.appendChild(barra);
     }
     var ref = l.abrev + ' ' + cap + ',' + faixa(selecionados);
-    barra.innerHTML = '<span>' + esc(ref) + '</span><button data-a="copiar">Copiar</button>' +
-      (navigator.share ? '<button data-a="partilhar">Partilhar</button>' : '') + '<button data-a="limpar" aria-label="Limpar seleção">✕</button>';
+    var texto = selecionados.map(function (n) { return n + ' ' + cacheLivros[l.id].capitulos[cap - 1][n - 1]; }).join(' ');
+    var completo = '"' + texto + '" (' + l.nome + ' ' + cap + ',' + faixa(selecionados) + ')';
+    barra.innerHTML = '<span>' + esc(ref) + '</span>' +
+      '<button data-a="copiar">Copiar</button>' +
+      '<button data-a="partilhar">Partilhar</button>' +
+      '<a class="botao-link" href="https://wa.me/?text=' + encodeURIComponent(completo) + '" target="_blank" rel="noopener">WhatsApp</a>' +
+      '<button data-a="limpar" aria-label="Limpar seleção">✕</button>';
     barra.onclick = function (e) {
       var a = e.target.dataset.a; if (!a) return;
-      var texto = selecionados.map(function (n) { return n + ' ' + cacheLivros[l.id].capitulos[cap - 1][n - 1]; }).join(' ');
-      var completo = '"' + texto + '" (' + l.nome + ' ' + cap + ',' + faixa(selecionados) + ')';
       if (a === 'copiar') {
-        (navigator.clipboard ? navigator.clipboard.writeText(completo) : Promise.reject()).then(function () { aviso('Versículos copiados.'); }, function () { aviso('Não foi possível copiar.'); });
+        copiarTexto(completo).then(function () { aviso('Versículos copiados.'); limparSel(); }, function () { aviso('Não foi possível copiar.'); });
       } else if (a === 'partilhar') {
-        navigator.share({ text: completo }).catch(function () {});
-      }
-      if (a === 'limpar' || a === 'copiar') {
-        $$('.v.sel').forEach(function (x) { x.classList.remove('sel'); }); selecionados = []; removerBarraSel();
+        // A partilha do sistema pode estar indisponível ou bloqueada (ex.: dentro de um artefato).
+        var tentativa;
+        try { tentativa = navigator.share ? navigator.share({ title: ref, text: completo }) : Promise.reject(new Error('sem share')); }
+        catch (err) { tentativa = Promise.reject(err); }
+        tentativa.then(limparSel, function (err) {
+          if (err && err.name === 'AbortError') return; // a pessoa cancelou
+          copiarTexto(completo).then(function () {
+            aviso('Texto copiado. Cole no aplicativo em que quer partilhar, ou use o botão WhatsApp.');
+          }, function () { aviso('Partilha indisponível aqui. Use o botão WhatsApp.'); });
+        });
+      } else if (a === 'limpar') {
+        limparSel();
       }
     };
+  }
+  function limparSel() {
+    $$('.v.sel').forEach(function (x) { x.classList.remove('sel'); }); selecionados = []; removerBarraSel();
+  }
+  /** Copia texto para a área de transferência, com alternativa para navegadores restritos. */
+  function copiarTexto(t) {
+    function antigo() {
+      return new Promise(function (resolve, reject) {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+        if (ok) resolve(); else reject(new Error('cópia recusada'));
+      });
+    }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(antigo); } catch (e) { /* usa o método antigo */ }
+    return antigo();
   }
   function faixa(ns) {
     var partes = [], ini = ns[0], ant = ns[0];
