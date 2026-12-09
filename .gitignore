@@ -1,3 +1,4 @@
 node_modules/
 server/dados/
 .DS_Store
+*.zip
