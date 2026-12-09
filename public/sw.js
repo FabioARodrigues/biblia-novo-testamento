@@ -85,7 +85,7 @@ self.addEventListener('periodicsync', function (e) {
 self.addEventListener('push', function (e) {
   var payload = {};
   try { payload = e.data ? e.data.json() : {}; } catch (err) { payload = { titulo: 'Leitura de hoje', corpo: e.data && e.data.text() }; }
-  var fallback = { titulo: payload.titulo || 'Leitura de hoje', corpo: payload.corpo || 'Abra o app para a leitura do dia.', url: payload.url || './#/' };
+  var fallback = { titulo: payload.titulo || 'Leitura de hoje', corpo: payload.corpo || 'Abra o app para a leitura do dia.', url: payload.url || './#inicio' };
   var hoje = BibliaNT.dataLocal();
   e.waitUntil(montarMensagem(fallback).then(function (msg) { return mostrar(msg || fallback, hoje); }));
 });
@@ -95,7 +95,7 @@ self.addEventListener('message', function (e) {
   var d = e.data || {};
   if (d.tipo === 'verificar') e.waitUntil(verificarLembrete());
   if (d.tipo === 'testar') {
-    e.waitUntil(montarMensagem({ titulo: 'Leitura de hoje', corpo: 'Teste de lembrete', url: './#/' }).then(function (msg) {
+    e.waitUntil(montarMensagem({ titulo: 'Leitura de hoje', corpo: 'Teste de lembrete', url: './#inicio' }).then(function (msg) {
       return self.registration.showNotification(msg.titulo, {
         body: msg.corpo, tag: 'teste', icon: './icones/icone-192.png', badge: './icones/badge-96.png', data: { url: msg.url }
       });
@@ -105,7 +105,7 @@ self.addEventListener('message', function (e) {
 
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var destino = new URL((e.notification.data && e.notification.data.url) || './#/', self.registration.scope).href;
+  var destino = new URL((e.notification.data && e.notification.data.url) || './#inicio', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (lista) {
     for (var i = 0; i < lista.length; i++) {
       if (lista[i].url.indexOf(self.registration.scope) === 0 && 'focus' in lista[i]) {

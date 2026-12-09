@@ -30,9 +30,16 @@
     });
   }
 
+  // Se o IndexedDB não estiver disponível (navegação privada, página isolada),
+  // guarda os dados em memória para o app continuar funcionando.
+  var memoria = {};
+  function seguro(fn, reserva) {
+    try { return fn().catch(reserva); } catch (e) { return Promise.resolve(reserva(e)); }
+  }
+
   root.KV = {
-    get: function (k) { return tx('readonly', function (s) { return s.get(k); }); },
-    set: function (k, v) { return tx('readwrite', function (s) { s.put(v, k); }); },
-    del: function (k) { return tx('readwrite', function (s) { s.delete(k); }); }
+    get: function (k) { return seguro(function () { return tx('readonly', function (s) { return s.get(k); }); }, function () { return memoria[k]; }); },
+    set: function (k, v) { memoria[k] = v; return seguro(function () { return tx('readwrite', function (s) { s.put(v, k); }); }, function () {}); },
+    del: function (k) { delete memoria[k]; return seguro(function () { return tx('readwrite', function (s) { s.delete(k); }); }, function () {}); }
   };
 })(typeof self !== 'undefined' ? self : this);

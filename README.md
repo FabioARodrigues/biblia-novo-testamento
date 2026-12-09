@@ -15,7 +15,7 @@ diário** no horário que você escolher.
   - Livro profético: Apocalipse
 - **Menu por livro → capítulos → versículos**: grade de capítulos, botão
   "Ir ao versículo", versículos numerados, seleção para copiar ou partilhar,
-  e links diretos como `#/ler/jo/3/16`.
+  e links diretos como `#ler-jo-3-16`.
 - **Plano cronológico** (260 capítulos, de 1 a 5 capítulos por dia):
   1. A vida de Cristo: Mt, Mc, Lc, Jo
   2. O nascimento da Igreja: At 1–15, Tiago

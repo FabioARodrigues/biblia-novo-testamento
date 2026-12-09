@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Novo Testamento · Bíblia Católica</title>
+  <meta name="claude:search" content="Aplicativo de leitura do Novo Testamento da Bíblia Católica, com os 27 livros na ordem da Igreja, menu de livros, capítulos e versículos, e busca. Inclui um plano de leitura cronológico com progresso e lembrete diário em horário programável. Visual em tons de vinho e dourado, com tema escuro; semelhante a um app de Bíblia ou devocional.">
   <meta name="description" content="O Novo Testamento da Bíblia Católica (tradução do Pe. Antônio Pereira de Figueiredo), com plano de leitura cronológico e lembrete diário.">
   <meta name="theme-color" content="#6e1a26">
   <link rel="manifest" href="manifest.webmanifest">
@@ -23,7 +24,7 @@
       <span class="topo-cruz" aria-hidden="true">✠</span>
       <span id="titulo">Novo Testamento</span>
     </div>
-    <a class="topo-acao" href="#/buscar" aria-label="Buscar">
+    <a class="topo-acao" href="#buscar" aria-label="Buscar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
     </a>
   </header>
@@ -31,16 +32,16 @@
   <main id="tela" tabindex="-1" aria-live="polite"></main>
 
   <nav class="abas" aria-label="Navegação principal">
-    <a href="#/" data-aba="hoje">
+    <a href="#inicio" data-aba="hoje">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hoje</span>
     </a>
-    <a href="#/livros" data-aba="livros">
+    <a href="#livros" data-aba="livros">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></svg><span>Livros</span>
     </a>
-    <a href="#/plano" data-aba="plano">
+    <a href="#plano" data-aba="plano">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14l2 2 4-4"/></svg><span>Plano</span>
     </a>
-    <a href="#/ajustes" data-aba="ajustes">
+    <a href="#ajustes" data-aba="ajustes">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0"/></svg><span>Lembrete</span>
     </a>
   </nav>

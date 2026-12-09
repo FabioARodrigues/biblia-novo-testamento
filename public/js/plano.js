@@ -160,14 +160,14 @@
     var plano = montarPlano(cfg.capsPorDia);
     var i = indiceDoDia(cfg, lidos, hojeIso);
     if (i >= plano.length) {
-      return { titulo: 'Novo Testamento concluído!', corpo: 'Você concluiu o plano. Graças a Deus! Abra o app para recomeçar ou reler.', url: './#/' };
+      return { titulo: 'Novo Testamento concluído!', corpo: 'Você concluiu o plano. Graças a Deus! Abra o app para recomeçar ou reler.', url: './#inicio' };
     }
     var dia = plano[i];
     var primeira = dia.leituras[0];
     return {
       titulo: 'Leitura de hoje · Dia ' + dia.dia + ' de ' + plano.length,
       corpo: textoDoDia(dia) + '\n' + FASES[dia.fase].nome,
-      url: './#/ler/' + primeira.livro + '/' + primeira.cap,
+      url: './#ler-' + primeira.livro + '-' + primeira.cap,
       dia: dia.dia
     };
   }

@@ -16,7 +16,11 @@
   var P = root.BibliaNT;
   var timer = null;
 
-  function suportaNotificacao() { return 'Notification' in root && 'serviceWorker' in navigator; }
+  /** Container de service workers, ou null quando indisponível (ex.: página isolada). */
+  function containerSW() { try { return navigator.serviceWorker || null; } catch (e) { return null; } }
+  /** Promessa do registro ativo; rejeita se não houver service worker. */
+  function swPronto() { var c = containerSW(); return c ? c.ready : Promise.reject(new Error('sem service worker')); }
+  function suportaNotificacao() { return 'Notification' in root && !!containerSW(); }
 
   function pedirPermissao() {
     if (!suportaNotificacao()) return Promise.resolve('indisponivel');
@@ -33,10 +37,9 @@
   }
 
   function enviarAoSW(msg) {
-    if (!('serviceWorker' in navigator)) return Promise.resolve();
-    return navigator.serviceWorker.ready.then(function (reg) {
+    return swPronto().then(function (reg) {
       if (reg.active) reg.active.postMessage(msg);
-    });
+    }).catch(function () {});
   }
 
   /** 1. Timer local enquanto a página existir. */
@@ -53,8 +56,7 @@
 
   /** 2. Periodic Background Sync. */
   function registrarSyncPeriodico(ativo) {
-    if (!('serviceWorker' in navigator)) return Promise.resolve(false);
-    return navigator.serviceWorker.ready.then(function (reg) {
+    return swPronto().then(function (reg) {
       if (!('periodicSync' in reg)) return false;
       if (!ativo) return reg.periodicSync.unregister('lembrete-diario').then(function () { return false; });
       return navigator.permissions.query({ name: 'periodic-background-sync' }).then(function (st) {
@@ -69,7 +71,7 @@
     if (!suportaNotificacao() || !('showTrigger' in Notification.prototype) || typeof root.TimestampTrigger !== 'function') {
       return Promise.resolve(false);
     }
-    return navigator.serviceWorker.ready.then(function (reg) {
+    return swPronto().then(function (reg) {
       return reg.getNotifications({ includeTriggered: false }).then(function (ns) {
         ns.forEach(function (n) { if (n.tag && n.tag.indexOf('agendada-') === 0) n.close(); });
         if (!cfg.lembrete || !cfg.lembrete.ativo) return false;
@@ -83,7 +85,7 @@
           var r = dia.leituras[0];
           jobs.push(reg.showNotification('Leitura de hoje · Dia ' + dia.dia + ' de ' + plano.length, {
             tag: 'agendada-' + P.dataLocal(t), body: P.textoDoDia(dia), icon: './icones/icone-192.png',
-            badge: './icones/badge-96.png', data: { url: './#/ler/' + r.livro + '/' + r.cap },
+            badge: './icones/badge-96.png', data: { url: './#ler-' + r.livro + '-' + r.cap },
             showTrigger: new root.TimestampTrigger(t.getTime())
           }));
         }
@@ -115,7 +117,7 @@
     if (!('PushManager' in root)) return Promise.resolve(false);
     return servidorPush().then(function (chave) {
       if (!chave) return false;
-      return navigator.serviceWorker.ready.then(function (reg) {
+      return swPronto().then(function (reg) {
         return reg.pushManager.getSubscription().then(function (sub) {
           if (!cfg.lembrete || !cfg.lembrete.ativo) {
             if (!sub) return false;
@@ -175,7 +177,7 @@
       var d = new Date(primeiro.getTime()); d.setDate(d.getDate() + k);
       var fim = new Date(d.getTime() + 20 * 60000);
       var r = dia.leituras[0];
-      var link = urlApp + '#/ler/' + r.livro + '/' + r.cap;
+      var link = urlApp + '#ler-' + r.livro + '-' + r.cap;
       var desc = P.textoDoDia(dia) + '\n' + P.FASES[dia.fase].nome + '\n\nAbrir no app: ' + link;
       L.push('BEGIN:VEVENT',
         'UID:nt-' + cfg.capsPorDia + '-' + dia.dia + '-' + fmtData(d) + '@novo-testamento',
@@ -205,7 +207,7 @@
   function testar() { return enviarAoSW({ tipo: 'testar' }); }
 
   root.Lembretes = {
-    suportaNotificacao: suportaNotificacao, pedirPermissao: pedirPermissao, aplicar: aplicar,
+    suportaNotificacao: suportaNotificacao, containerSW: containerSW, pedirPermissao: pedirPermissao, aplicar: aplicar,
     testar: testar, gerarICS: gerarICS, servidorPush: servidorPush, verificar: function () { return enviarAoSW({ tipo: 'verificar' }); }
   };
 })(typeof self !== 'undefined' ? self : this);

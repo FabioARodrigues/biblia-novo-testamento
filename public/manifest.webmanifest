@@ -3,7 +3,7 @@
   "short_name": "Novo Testamento",
   "description": "O Novo Testamento da Bíblia Católica, com plano de leitura cronológico e lembrete diário.",
   "lang": "pt-BR",
-  "start_url": "./#/",
+  "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -16,7 +16,7 @@
     { "src": "icones/icone.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Leitura de hoje", "url": "./#/" },
-    { "name": "Livros", "url": "./#/livros" }
+    { "name": "Leitura de hoje", "url": "./#inicio" },
+    { "name": "Livros", "url": "./#livros" }
   ]
 }
