@@ -1,13 +1,13 @@
 /* Service worker: funcionamento offline e lembretes diários de leitura. */
 importScripts('./js/plano.js', './js/armazenamento.js');
 
-var VERSAO = 'nt-v1';
+var VERSAO = 'nt-v2';
 var CASCA = [
   './', './index.html', './css/estilo.css', './js/app.js', './js/plano.js',
   './js/armazenamento.js', './js/lembretes.js', './manifest.webmanifest',
   './icones/icone.svg', './icones/icone-192.png', './icones/icone-maskable-512.png', './icones/icone-512.png', './icones/badge-96.png'
 ];
-var DADOS = BibliaNT.LIVROS.map(function (l) { return './data/nt/' + l.id + '.json'; });
+var DADOS = BibliaNT.LIVROS.map(function (l) { return './data/nt/' + l.id + '.js'; });
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSAO).then(function (c) { return c.addAll(CASCA.concat(DADOS)); }));

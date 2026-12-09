@@ -12,7 +12,7 @@
     fonte: 1, tema: 'auto', porLinha: false
   };
   var estado = { cfg: null, lidos: {}, posicao: null };
-  var cacheLivros = {};
+  var cacheLivros = {}, carregando = {};
   var capDownloads = null;   // capacidade de downloads quando aberto como artefato do Claude
   var semServiceWorker = !L.containerSW();
 
@@ -34,10 +34,19 @@
 
   function carregarLivro(id) {
     if (cacheLivros[id]) return Promise.resolve(cacheLivros[id]);
-    return fetch('data/nt/' + id + '.json').then(function (r) {
-      if (!r.ok) throw new Error('Falha ao carregar ' + id);
-      return r.json();
-    }).then(function (d) { cacheLivros[id] = d; return d; });
+    // Carrega por <script> (e não por fetch) para funcionar também em páginas isoladas.
+    if (carregando[id]) return carregando[id];
+    carregando[id] = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'data/nt/' + id + '.js';
+      s.onload = function () {
+        var d = window.NT_DADOS && window.NT_DADOS[id];
+        if (d) { cacheLivros[id] = d; resolve(d); } else { delete carregando[id]; reject(new Error('Falha ao carregar ' + id)); }
+      };
+      s.onerror = function () { delete carregando[id]; s.remove(); reject(new Error('Falha ao carregar ' + id)); };
+      document.head.appendChild(s);
+    });
+    return carregando[id];
   }
 
   function salvarCfg() { return KV.set('config', estado.cfg); }
@@ -234,7 +243,8 @@
       estado.posicao = { livro: id, cap: cap, v: verso ? +verso : null };
       KV.set('posicao', estado.posicao);
       if (verso) irVerso(+verso); else window.scrollTo(0, 0);
-    }).catch(function () {
+    }).catch(function (erro) {
+      console.error('Erro ao abrir o capítulo', erro);
       tela.innerHTML = '<section class="cartao"><h2>Não foi possível abrir este capítulo</h2><p class="mudo">Verifique a conexão e tente novamente.</p></section>';
     });
   }
@@ -245,7 +255,7 @@
     else if (idx > 0) { var la = P.LIVROS[idx - 1]; ant = '#ler-' + la.id + '-' + la.caps; }
     if (cap < l.caps) prox = '#ler-' + l.id + '-' + (cap + 1);
     else if (idx < P.LIVROS.length - 1) prox = '#ler-' + P.LIVROS[idx + 1].id + '-1';
-    function rot(h) { var m = h.match(/#\/ler\/([^/]+)\/(\d+)/); return P.POR_ID[m[1]].abrev + ' ' + m[2]; }
+    function rot(h) { var m = h.match(/#ler-([^-]+)-(\d+)/); return P.POR_ID[m[1]].abrev + ' ' + m[2]; }
     return (ant ? '<a class="btn discreto" href="' + ant + '">‹ ' + rot(ant) + '</a>' : '<span></span>') +
       (prox ? '<a class="btn discreto" href="' + prox + '">' + rot(prox) + ' ›</a>' : '<span></span>');
   }

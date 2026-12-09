@@ -164,7 +164,7 @@ function estatico(req, res, rota) {
     const ext = path.extname(arquivo);
     res.writeHead(200, {
       'Content-Type': TIPOS[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.json' && rota.includes('/data/') ? 'public, max-age=86400' : 'no-cache',
+      'Cache-Control': rota.includes('/data/nt/') ? 'public, max-age=86400' : 'no-cache',
       'X-Content-Type-Options': 'nosniff'
     });
     fs.createReadStream(arquivo).pipe(res);

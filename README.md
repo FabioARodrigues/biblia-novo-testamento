@@ -88,8 +88,8 @@ contato).
 
 Tradução católica do **Pe. Antônio Pereira de Figueiredo** (1725–1797), feita a
 partir da Vulgata latina e em domínio público, conforme a edição brasileira de
-1950, com a grafia da época. Os arquivos em `public/data/nt/` (um por livro,
-`capitulos[c][v]`) foram montados a partir de digitalizações públicas desta
+1950, com a grafia da época. Os arquivos em `public/data/nt/` (um por livro, em `NT_DADOS[id].capitulos[c][v]`,
+) foram montados a partir de digitalizações públicas desta
 tradução. As fontes foram cruzadas versículo a versículo e os versículos
 danificados pela digitalização foram corrigidos à mão (veja `tools/`).
 
@@ -103,7 +103,7 @@ public/            app (HTML, CSS e JS puros, sem etapa de build)
   js/lembretes.js    notificações, push e exportação .ics
   js/armazenamento.js  IndexedDB (compartilhado com o service worker)
   sw.js              offline e notificações
-  data/nt/*.json     texto do Novo Testamento
+  data/nt/*.js       texto do Novo Testamento (um arquivo por livro)
 server/            servidor opcional de Web Push (Node.js)
 tools/             correções aplicadas ao texto digitalizado
 ```
