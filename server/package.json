@@ -1,0 +1,14 @@
+{
+  "name": "novo-testamento-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor opcional: hospeda o app e envia o lembrete diário por Web Push no horário escolhido.",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
